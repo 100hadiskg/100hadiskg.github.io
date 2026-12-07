@@ -40,6 +40,13 @@ border:1px solid var(--gold);background:var(--soft);color:var(--green);font-size
 
 <style>
 .top{max-width:860px;margin:0 auto;padding:28px 16px 8px;text-align:center}
+.plate{position:relative}
+.favTop{position:absolute;top:10px;right:10px;min-width:48px;height:48px;border-radius:24px;border:1.5px solid var(--gold);background:var(--paper);color:#c0392b;
+cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 10px;font-size:22px;line-height:1}
+.favTop .fc{font-size:13px;font-weight:700;color:var(--ink);font-family:'Lora',serif}
+.favTop[aria-pressed=true]{background:#c0392b;color:#fff;border-color:#c0392b}
+.favTop[aria-pressed=true] .fc{color:#fff}
+@media(max-width:600px){.plate{padding-top:56px!important}}
 .plate{border:1.5px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;border-radius:4px;padding:22px 16px 18px;background:color-mix(in srgb,var(--paper) 75%,transparent)}
 .bism{font-family:'Amiri',serif;font-size:clamp(24px,5vw,32px);color:var(--green);margin:0;line-height:1.5}
 h1{font-size:clamp(26px,5vw,40px);line-height:1.1;color:var(--green);margin:6px 0 4px;text-wrap:balance}
@@ -53,6 +60,7 @@ h1 .saw{font-size:.45em}
 </style>
 <header class="top">
   <div class="plate">
+    <button class="favTop" id="favTop" aria-pressed="false" aria-label="Тандалгандар"><span class="hz">♡</span><span class="fc" id="favCount">0</span></button>
     <p class="bism">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
     <h1>Пайгамбарыбыздын <span class="saw">&#xFDFA;</span> хадистери</h1>
     <p class="sub">Тандалган 100 хадис — окуп, жаттап, белгилеп турабыз</p>
@@ -132,6 +140,17 @@ main{padding:8px 16px 40px}
 }
 h2{text-align:center;color:var(--green);font-size:20px;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
 h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.card{position:relative}
+.fv{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;border:0;background:none;cursor:pointer;font-size:22px;color:#c0392b;line-height:1}
+.fv:hover{background:var(--soft)}
+.txt{padding-right:30px}
+.favNote{background:var(--paper);border:1.5px solid #c0392b;border-radius:12px;padding:16px 18px;margin:20px 0 8px}
+.favNote h3{margin:0 0 6px;color:#c0392b;font-size:20px}
+.favNote p{margin:0 0 10px;font-size:15.5px}
+.favNote .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 4px}
+.favNote .bar i{display:block;height:100%;background:linear-gradient(90deg,#c0392b,var(--gold))}
+.favNote small{color:var(--muted);font-size:14px}
+.favNote .back{margin-top:12px;height:42px;border-radius:21px;border:1px solid var(--line);background:none;padding:0 16px;cursor:pointer;font-size:15px}
 .card{display:grid;grid-template-columns:40px 1fr;gap:12px;background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--green);
 border-radius:10px;padding:14px 16px 12px 12px;margin:0 0 12px;transition:border-color .3s,box-shadow .3s}
 .card.done{border-inline-start-color:var(--gold)}
@@ -248,7 +267,7 @@ body.mem .rtxt b.show,.rd.memo .rtxt b.show{filter:none;user-select:auto}
 @media(max-width:480px){.rnav{gap:6px;padding:8px}.rnav button{padding:0 10px;font-size:14px}}
 </style>
 <div class="rd" id="rd" hidden role="dialog" aria-modal="true" aria-label="Хадис">
-  <div class="rbar"><span class="rt" id="rt"></span><button id="rclose" aria-label="Жабуу">×</button></div>
+  <div class="rbar"><span class="rt" id="rt"></span><button id="rfav" aria-label="Тандалгандарга кошуу" style="color:#c0392b">♡</button><button id="rclose" aria-label="Жабуу">×</button></div>
   <div class="rbody" id="rbody"><div class="rin">
     <div class="rnum"><div class="num"><span id="rn"></span></div></div>
     <div class="rtxt" id="rtxt"></div><div class="rsrc" id="rsrc"></div>
@@ -274,6 +293,9 @@ let fs = store.get(FKEY, 17);
 let filter = 'all', topic = -1, q = '', shownList = [], cur = null, picked = null;
 let pickT = null;
 const memo = new Set();
+let fav = new Set(store.get('hadis-fav-v1', []));
+let view = 'all';
+const GOAL = 40;
 let closed = new Set(store.get('hadis-closed-v1', []));
 const $ = s => document.querySelector(s);
 const fold = s => s.toLowerCase().replace(/ң/g,'н').replace(/ө/g,'о').replace(/ү/g,'у').replace(/ё/g,'е');
@@ -305,15 +327,17 @@ function highlight(htmlStr, words){
 function side(){
   const counts = D.topics.map((t,i) => { const all = D.items.filter(it => it.t === i); return [all.length, all.filter(it => learned.has(it.n)).length]; });
   const done = learned.size;
-  let out = `<button data-t="-1" aria-current="${topic < 0}"><span>Бардык темалар</span><small${done===D.items.length?' class="full"':''}>${done}/${D.items.length}</small></button>`;
+  let out = `<button data-t="-1" aria-current="${topic < 0 && view !== 'fav'}"><span>Бардык темалар</span><small${done===D.items.length?' class="full"':''}>${done}/${D.items.length}</small></button>`;
   D.topics.forEach((t,i) => { const [a,l] = counts[i];
     out += `<button data-t="${i}" aria-current="${topic === i}"><span>${t}</span><small${l===a?' class="full"':''}>${l}/${a}</small></button>`; });
+  out = `<button data-t="fav" aria-current="${view === 'fav'}"><span>♥ Тандалгандар</span><small>${fav.size}/${GOAL}</small></button>` + out;
   $('#side').innerHTML = out;
 }
 function render(){
   const words = fold(q.trim()).split(/\s+/).filter(Boolean);
   const isNum = /^\d+$/.test(q.trim());
   const shown = D.items.filter(it =>
+    (view !== 'fav' || fav.has(it.n)) &&
     (topic < 0 || it.t === topic) &&
     (filter === 'all' || (filter === 'yes') === learned.has(it.n)) &&
     (isNum ? String(it.n) === q.trim() : words.every(w => it.f.includes(w))));
@@ -331,16 +355,34 @@ function render(){
     const done = learned.has(it.n);
     const mo = memo.has(it.n);
     out += `<article class="card${done?' done':''}${picked === it.n ? ' picked' : ''}${mo ? ' memo' : ''}" id="h${it.n}" data-n="${it.n}">
+      <button class="fv" aria-pressed="${fav.has(it.n)}" aria-label="Тандалгандарга кошуу">${fav.has(it.n) ? '♥' : '♡'}</button>
       <div class="num"><span>${it.n}</span></div>
       <div class="txt"><p>${isNum ? it.h : highlight(it.h, words)}</p>${it.s ? `<div class="src">(${it.s.replace(/</g,'&lt;')})</div>` : ''}</div>
       <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Жаттадым' : 'Жаттадым'}</button><button class="cp">Көчүрүү</button><button class="mm" aria-pressed="${mo}">${mo ? 'Жаттоо режими ✓' : 'Жаттоо режими'}</button></div>
     </article>`;
   });
   if(last >= 0) out += '</div></section>';
-  $('#list').innerHTML = out || '<p class="empty">Эч нерсе табылган жок. Башка сөз менен издеп көрүңүз.</p>';
+  let head = '';
+  if(view === 'fav'){
+    const fl = fav.size, fd = [...fav].filter(n => learned.has(n)).length;
+    head = `<div class="favNote"><h3>♥ Тандалган хадистер</h3>
+      <p>Максат: <b>${GOAL} хадис</b> тандап, аларды жаттап алуу. Ар бир хадистин жанындагы ♡ белгисин басып, тизмеге кошуңуз.</p>
+      <small>Тандалды: <b>${fl}</b> / ${GOAL}</small><div class="bar"><i style="width:${Math.min(100, fl / GOAL * 100)}%"></i></div>
+      <small>Тандалгандардан жатталды: <b>${fd}</b> / ${fl}</small><div class="bar"><i style="width:${fl ? fd / fl * 100 : 0}%"></i></div>
+      ${fl > GOAL ? `<small>Сиз ${GOAL} хадистен көбүрөөк тандадыңыз (${fl}). Кааласаңыз, ашыкчаларын алып салсаңыз болот.</small><br>` : ''}
+      <button class="back" id="favBack">‹ Бардык хадистерге кайтуу</button></div>`;
+  }
+  const empty = view === 'fav' && !fav.size
+    ? '<p class="empty">Азырынча тандалган хадис жок. Хадистин жанындагы ♡ белгисин басыңыз.</p>'
+    : '<p class="empty">Эч нерсе табылган жок. Башка сөз менен издеп көрүңүз.</p>';
+  $('#list').innerHTML = head + (out || empty);
+  const fb = document.getElementById('favBack'); if(fb) fb.addEventListener('click', () => setView('all'));
   $('#count').textContent = (shown.length === D.items.length) ? `Бардыгы ${shown.length} хадис` : `Табылды: ${shown.length} хадис`;
-  progress(); side(); foldLabel();
+  progress(); side(); foldLabel(); favUI();
 }
+function favUI(){ $('#favCount').textContent = fav.size; $('#favTop').setAttribute('aria-pressed', view === 'fav'); $('#favTop .hz').textContent = view === 'fav' || fav.size ? '♥' : '♡'; }
+function setView(v){ view = v; render(); window.scrollTo({top: 0, behavior: 'smooth'}); }
+function toggleFav(n){ fav.has(n) ? fav.delete(n) : fav.add(n); store.set('hadis-fav-v1', [...fav]); }
 function foldLabel(){ $('#fold').textContent = closed.size >= D.topics.length ? 'Темаларды ачуу' : 'Темаларды жабуу'; }
 function saveClosed(){ store.set('hadis-closed-v1', [...closed]); foldLabel(); }
 
@@ -353,6 +395,11 @@ $('#list').addEventListener('click', e => {
   }
   const card = e.target.closest('.card'); if(!card) return;
   const n = +card.dataset.n;
+  if(e.target.closest('.fv')){
+    toggleFav(n);
+    if(view === 'fav'){ render(); return; }
+    const b = e.target.closest('.fv'); b.textContent = fav.has(n) ? '♥' : '♡'; b.setAttribute('aria-pressed', fav.has(n)); favUI(); side(); return;
+  }
   if(e.target.closest('.lb')){
     learned.has(n) ? learned.delete(n) : learned.add(n);
     store.set(KEY, [...learned]);
@@ -381,7 +428,7 @@ let tmr;
 $('#q').addEventListener('input', e => { q = e.target.value; $('#sbox').classList.toggle('has', !!q); clearTimeout(tmr); tmr = setTimeout(render, 150); });
 $('#qx').addEventListener('click', () => { q = ''; $('#q').value = ''; $('#sbox').classList.remove('has'); render(); $('#q').focus(); });
 $('#side').addEventListener('click', e => { const b = e.target.closest('button'); if(!b) return;
-  topic = +b.dataset.t; sel.value = topic; render(); window.scrollTo({top: $('.layout').offsetTop - 70, behavior: 'smooth'}); });
+  if(b.dataset.t === 'fav'){ view = 'fav'; topic = -1; } else { view = 'all'; topic = +b.dataset.t; } sel.value = topic; render(); window.scrollTo({top: $('.layout').offsetTop - 70, behavior: 'smooth'}); });
 sel.addEventListener('change', () => { topic = +sel.value; render(); });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   filter = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
@@ -404,6 +451,7 @@ $('#rnd').addEventListener('click', () => {
   const c = document.getElementById('h' + it.n);
   if(c) c.scrollIntoView({behavior: 'smooth', block: 'center'});
 });
+$('#favTop').addEventListener('click', () => setView(view === 'fav' ? 'all' : 'fav'));
 $('#fold').addEventListener('click', () => {
   if(closed.size >= D.topics.length) closed.clear(); else D.topics.forEach((t, i) => closed.add(i));
   saveClosed(); render();
@@ -434,6 +482,7 @@ function fillReader(){
   $('#rmm').setAttribute('aria-pressed', mo); $('#rmm').textContent = mo ? 'Жаттоо режими ✓' : 'Жаттоо режими';
   $('#rprev').disabled = i <= 0; $('#rnext').disabled = i < 0 || i >= list.length - 1;
   $('#rpos').textContent = i >= 0 ? `${i + 1} / ${list.length}` : '';
+  $('#rfav').textContent = fav.has(it.n) ? '♥' : '♡';
   $('#rbody').scrollTop = 0;
 }
 function openReader(n){
@@ -452,6 +501,7 @@ function step(d){
   cur = list[j].n; fillReader(); try { history.replaceState(null, '', '#h' + cur); } catch(e) {}
 }
 $('#rclose').addEventListener('click', closeReader);
+$('#rfav').addEventListener('click', () => { toggleFav(cur); fillReader(); render(); });
 $('#rprev').addEventListener('click', () => step(-1));
 $('#rnext').addEventListener('click', () => step(1));
 $('#rlb').addEventListener('click', () => {
