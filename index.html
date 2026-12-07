@@ -784,7 +784,7 @@ box.addEventListener('click', e => { if(e.target === box) closeA2(false); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !box.hidden) closeA2(false); });
 $('#a2open').addEventListener('click', openA2);
 if(standalone) $('#a2open').hidden = true;
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', {updateViaCache: 'none'}).then(r => r.update()).catch(() => {});
 if(!standalone && !store.get('hadis-a2hs-v1', false) && (isIOS || isAnd || matchMedia('(pointer:coarse)').matches)){
   setTimeout(openA2, 3000);
 }
