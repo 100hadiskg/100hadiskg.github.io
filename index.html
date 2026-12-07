@@ -255,7 +255,7 @@ body.mem .rtxt b.show,.rd.memo .rtxt b.show{filter:none;user-select:auto}
   </div></div>
   <div class="rnav">
     <button id="rprev">‹ Мурунку</button>
-    <button class="lb" id="rlb" aria-pressed="false">Үйрөндүм</button>
+    <button class="lb" id="rlb" aria-pressed="false">Жаттадым</button>
     <button id="rcp">Көчүрүү</button>
     <button class="lb" id="rmm" aria-pressed="false">Жаттоо</button>
     <button id="rnext">Кийинки ›</button>
@@ -333,7 +333,7 @@ function render(){
     out += `<article class="card${done?' done':''}${picked === it.n ? ' picked' : ''}${mo ? ' memo' : ''}" id="h${it.n}" data-n="${it.n}">
       <div class="num"><span>${it.n}</span></div>
       <div class="txt"><p>${isNum ? it.h : highlight(it.h, words)}</p>${it.s ? `<div class="src">(${it.s.replace(/</g,'&lt;')})</div>` : ''}</div>
-      <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Үйрөнүлдү' : 'Үйрөндүм'}</button><button class="cp">Көчүрүү</button><button class="mm" aria-pressed="${mo}">${mo ? 'Жаттоо ✓' : 'Жаттоо'}</button></div>
+      <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Жаттадым' : 'Жаттадым'}</button><button class="cp">Көчүрүү</button><button class="mm" aria-pressed="${mo}">${mo ? 'Жаттоо ✓' : 'Жаттоо'}</button></div>
     </article>`;
   });
   if(last >= 0) out += '</div></section>';
@@ -358,7 +358,7 @@ $('#list').addEventListener('click', e => {
     store.set(KEY, [...learned]);
     if(filter !== 'all') { render(); return; }
     const done = learned.has(n), b = e.target.closest('.lb');
-    card.classList.toggle('done', done); b.setAttribute('aria-pressed', done); b.textContent = done ? '✓ Үйрөнүлдү' : 'Үйрөндүм';
+    card.classList.toggle('done', done); b.setAttribute('aria-pressed', done); b.textContent = done ? '✓ Жаттадым' : 'Жаттадым';
     progress(); side();
   } else if(e.target.closest('.cp')){
     const it = D.items[n-1], b = e.target.closest('.cp');
@@ -429,7 +429,7 @@ function fillReader(){
   $('#rsrc').textContent = it.s ? '(' + it.s + ')' : '';
   const done = learned.has(it.n);
   rd.classList.toggle('done', done);
-  $('#rlb').setAttribute('aria-pressed', done); $('#rlb').textContent = done ? '✓ Үйрөнүлдү' : 'Үйрөндүм';
+  $('#rlb').setAttribute('aria-pressed', done); $('#rlb').textContent = done ? '✓ Жаттадым' : 'Жаттадым';
   const mo = memo.has(it.n); rd.classList.toggle('memo', mo);
   $('#rmm').setAttribute('aria-pressed', mo); $('#rmm').textContent = mo ? 'Жаттоо ✓' : 'Жаттоо';
   $('#rprev').disabled = i <= 0; $('#rnext').disabled = i < 0 || i >= list.length - 1;
