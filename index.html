@@ -127,8 +127,9 @@ h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90d
 border-radius:10px;padding:14px 16px 12px 12px;margin:0 0 12px;transition:border-color .3s,box-shadow .3s}
 .card.done{border-inline-start-color:var(--gold)}
 .card.flash{box-shadow:0 0 0 3px var(--gold)}
-.card.picked{background:color-mix(in srgb,var(--gold) 28%,var(--paper));border-color:var(--gold);border-inline-start-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
-.card.picked::before{content:"Кокус тандалган хадис";grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gold);margin:-4px 0 -4px 52px}
+.card{transition:border-color .3s,box-shadow .3s,background-color 1s}
+.card.picked{background:light-dark(#f2d98f,#5b4a1f);border-color:var(--gold);border-inline-start-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.picked::before{content:"Кокус тандалган хадис";grid-column:1/-1;font-size:13px;font-weight:700;color:light-dark(#6b4f12,#f2d98f);margin:-4px 0 -4px 52px}
 h2 .tg{display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;color:inherit;font:inherit;padding:6px 10px;border-radius:22px;min-height:44px}
 h2 .tg:hover{background:var(--soft)}
 h2 .ar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);font-size:13px;transition:transform .25s}
@@ -259,6 +260,7 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSO
 let learned = new Set(store.get(KEY, []));
 let fs = store.get(FKEY, 17);
 let filter = 'all', topic = -1, q = '', shownList = [], cur = null, picked = null;
+let pickT = null;
 let closed = new Set(store.get('hadis-closed-v1', []));
 const $ = s => document.querySelector(s);
 const fold = s => s.toLowerCase().replace(/ң/g,'н').replace(/ө/g,'о').replace(/ү/g,'у').replace(/ё/g,'е');
@@ -376,6 +378,8 @@ $('#rnd').addEventListener('click', () => {
   if(!from.length) return;
   const it = from[Math.floor(Math.random() * from.length)];
   picked = it.n;
+  clearTimeout(pickT);
+  pickT = setTimeout(() => { picked = null; const el = document.querySelector('.card.picked'); if(el) el.classList.remove('picked'); }, 30000);
   if(closed.delete(it.t)) saveClosed();
   render();
   const c = document.getElementById('h' + it.n);
