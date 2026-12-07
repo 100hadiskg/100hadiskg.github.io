@@ -257,7 +257,7 @@ body.mem .rtxt b.show,.rd.memo .rtxt b.show{filter:none;user-select:auto}
     <button id="rprev">‹ Мурунку</button>
     <button class="lb" id="rlb" aria-pressed="false">Жаттадым</button>
     <button id="rcp">Көчүрүү</button>
-    <button class="lb" id="rmm" aria-pressed="false">Жаттоо</button>
+    <button class="lb" id="rmm" aria-pressed="false">Жаттоо режими</button>
     <button id="rnext">Кийинки ›</button>
     <div class="rpos" id="rpos"></div>
   </div>
@@ -333,7 +333,7 @@ function render(){
     out += `<article class="card${done?' done':''}${picked === it.n ? ' picked' : ''}${mo ? ' memo' : ''}" id="h${it.n}" data-n="${it.n}">
       <div class="num"><span>${it.n}</span></div>
       <div class="txt"><p>${isNum ? it.h : highlight(it.h, words)}</p>${it.s ? `<div class="src">(${it.s.replace(/</g,'&lt;')})</div>` : ''}</div>
-      <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Жаттадым' : 'Жаттадым'}</button><button class="cp">Көчүрүү</button><button class="mm" aria-pressed="${mo}">${mo ? 'Жаттоо ✓' : 'Жаттоо'}</button></div>
+      <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Жаттадым' : 'Жаттадым'}</button><button class="cp">Көчүрүү</button><button class="mm" aria-pressed="${mo}">${mo ? 'Жаттоо режими ✓' : 'Жаттоо режими'}</button></div>
     </article>`;
   });
   if(last >= 0) out += '</div></section>';
@@ -368,7 +368,7 @@ $('#list').addEventListener('click', e => {
   } else if(e.target.closest('.mm')){
     const b = e.target.closest('.mm'), on = !memo.has(n);
     on ? memo.add(n) : memo.delete(n);
-    card.classList.toggle('memo', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Жаттоо ✓' : 'Жаттоо';
+    card.classList.toggle('memo', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Жаттоо режими ✓' : 'Жаттоо режими';
     card.querySelectorAll('.txt b.show').forEach(x => x.classList.remove('show'));
   } else if(e.target.closest('b') && (document.body.classList.contains('mem') || card.classList.contains('memo'))){
     e.target.closest('b').classList.toggle('show');
@@ -431,7 +431,7 @@ function fillReader(){
   rd.classList.toggle('done', done);
   $('#rlb').setAttribute('aria-pressed', done); $('#rlb').textContent = done ? '✓ Жаттадым' : 'Жаттадым';
   const mo = memo.has(it.n); rd.classList.toggle('memo', mo);
-  $('#rmm').setAttribute('aria-pressed', mo); $('#rmm').textContent = mo ? 'Жаттоо ✓' : 'Жаттоо';
+  $('#rmm').setAttribute('aria-pressed', mo); $('#rmm').textContent = mo ? 'Жаттоо режими ✓' : 'Жаттоо режими';
   $('#rprev').disabled = i <= 0; $('#rnext').disabled = i < 0 || i >= list.length - 1;
   $('#rpos').textContent = i >= 0 ? `${i + 1} / ${list.length}` : '';
   $('#rbody').scrollTop = 0;
