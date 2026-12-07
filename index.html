@@ -95,10 +95,8 @@ select{height:44px;border:1px solid var(--line);border-radius:22px;padding:0 12p
       <button data-f="no" aria-pressed="false">Жаттала элек</button>
       <button data-f="yes" aria-pressed="false">Жатталды</button>
     </div>
-    <div class="zoom"><button class="btn" id="zout" aria-label="Кичирейтүү">A−</button><button class="btn" id="zin" aria-label="Чоңойтуу">A+</button></div>
     <button class="btn" id="mem" aria-pressed="false" title="Пайгамбардын сөздөрүн жашырат">Жаттоо режими</button>
     <button class="btn test" id="testBtn">Өзүңдү текшер</button>
-    <button class="btn" id="rnd">Кокус хадис</button>
     <button class="btn" id="fold">Темаларды жабуу</button>
     <p class="count"><span id="count"></span> · Тексттин өлчөмүн эки манжа менен чоңойтуп-кичирейтсеңиз болот</p>
   </div>
@@ -500,11 +498,11 @@ $('#side').addEventListener('click', e => { const b = e.target.closest('button')
 sel.addEventListener('change', () => { topic = +sel.value; render(); });
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   filter = b.dataset.f; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b)); render(); }));
-$('#zin').addEventListener('click', () => { fs = Math.min(28, fs + 1); applyFs(); });
-$('#zout').addEventListener('click', () => { fs = Math.max(13, fs - 1); applyFs(); });
+if($('#zin')) $('#zin').addEventListener('click', () => { fs = Math.min(28, fs + 1); applyFs(); });
+if($('#zout')) $('#zout').addEventListener('click', () => { fs = Math.max(13, fs - 1); applyFs(); });
 $('#mem').addEventListener('click', () => { const on = document.body.classList.toggle('mem'); $('#mem').setAttribute('aria-pressed', on);
   document.querySelectorAll('.txt b.show').forEach(b => b.classList.remove('show')); });
-$('#rnd').addEventListener('click', () => {
+if($('#rnd')) $('#rnd').addEventListener('click', () => {
   // pick among visible results, including topics that are folded
   const pool0 = shownList.length ? shownList : D.items;
   const fresh = pool0.filter(it => !learned.has(it.n) && it.n !== picked);
