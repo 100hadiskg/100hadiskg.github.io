@@ -514,7 +514,7 @@ $('#a2open').addEventListener('click', openA2);
 if(standalone) $('#a2open').hidden = true;
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 if(!standalone && !store.get('hadis-a2hs-v1', false) && (isIOS || isAnd || matchMedia('(pointer:coarse)').matches)){
-  setTimeout(openA2, 10000);
+  setTimeout(openA2, 3000);
 }
 
 function setSide(hide){ document.body.classList.toggle('noside', hide); store.set('hadis-noside-v1', hide); }
