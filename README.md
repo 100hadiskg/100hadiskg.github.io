@@ -2,4 +2,4 @@
 
 Тандалган хадистер — окуу, жаттоо жана белгилөө үчүн веб-тиркеме.
 
-https://aigerimmbakasova-code.github.io/hadis/
+https://100hadiskg.github.io
