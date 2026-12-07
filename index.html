@@ -89,6 +89,7 @@ select{height:44px;border:1px solid var(--line);border-radius:22px;padding:0 12p
     <div class="zoom"><button class="btn" id="zout" aria-label="Кичирейтүү">A−</button><button class="btn" id="zin" aria-label="Чоңойтуу">A+</button></div>
     <button class="btn" id="mem" aria-pressed="false" title="Пайгамбардын сөздөрүн жашырат">Жаттоо режими</button>
     <button class="btn" id="rnd">Кокус хадис</button>
+    <button class="btn" id="fold">Темаларды жабуу</button>
     <p class="count"><span id="count"></span> · Тексттин өлчөмүн эки манжа менен чоңойтуп-кичирейтсеңиз болот</p>
   </div>
 </div>
@@ -118,8 +119,7 @@ main{padding:8px 16px 40px}
 /* wide screens: two columns of cards */
 @media(min-width:1400px){
   .top,.tin,.layout{max-width:1440px}
-  main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
-  main h2,main .empty{grid-column:1/-1}
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-content:start}
 }
 h2{text-align:center;color:var(--green);font-size:20px;margin:28px 0 12px;display:flex;align-items:center;gap:12px}
 h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
@@ -127,6 +127,15 @@ h2::before,h2::after{content:"";flex:1;height:1px;background:linear-gradient(90d
 border-radius:10px;padding:14px 16px 12px 12px;margin:0 0 12px;transition:border-color .3s,box-shadow .3s}
 .card.done{border-inline-start-color:var(--gold)}
 .card.flash{box-shadow:0 0 0 3px var(--gold)}
+.card.picked{background:color-mix(in srgb,var(--gold) 28%,var(--paper));border-color:var(--gold);border-inline-start-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.card.picked::before{content:"Кокус тандалган хадис";grid-column:1/-1;font-size:13px;font-weight:600;color:var(--gold);margin:-4px 0 -4px 52px}
+h2 .tg{display:inline-flex;align-items:center;gap:8px;border:0;background:none;cursor:pointer;color:inherit;font:inherit;padding:6px 10px;border-radius:22px;min-height:44px}
+h2 .tg:hover{background:var(--soft)}
+h2 .ar{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;border:1px solid var(--gold);font-size:13px;transition:transform .25s}
+.grp.closed .ar{transform:rotate(-90deg)}
+h2 .cnt{font-size:14px;font-weight:400;color:var(--muted)}
+.grp.closed .cards{display:none}
+.grp.closed h2{margin-bottom:6px}
 .num{width:40px;height:40px;position:relative;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
 .num::before,.num::after{content:"";position:absolute;inset:6px;background:var(--green);z-index:0}
 .num::after{transform:rotate(45deg)}
@@ -249,7 +258,8 @@ const store = {get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSO
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let learned = new Set(store.get(KEY, []));
 let fs = store.get(FKEY, 17);
-let filter = 'all', topic = -1, q = '', shownList = [], cur = null;
+let filter = 'all', topic = -1, q = '', shownList = [], cur = null, picked = null;
+let closed = new Set(store.get('hadis-closed-v1', []));
 const $ = s => document.querySelector(s);
 const fold = s => s.toLowerCase().replace(/ң/g,'н').replace(/ө/g,'о').replace(/ү/g,'у').replace(/ё/g,'е');
 D.items.forEach(it => it.f = fold(it.p));
@@ -294,21 +304,37 @@ function render(){
     (isNum ? String(it.n) === q.trim() : words.every(w => it.f.includes(w))));
   shownList = shown;
   let out = '', last = -1;
+  const searching = words.length > 0 || isNum;
   shown.forEach(it => {
-    if(it.t !== last){ out += `<h2>${D.topics[it.t]}</h2>`; last = it.t; }
+    if(it.t !== last){
+      if(last >= 0) out += '</div></section>';
+      const cl = !searching && closed.has(it.t);
+      const cnt = shown.filter(x => x.t === it.t).length;
+      out += `<section class="grp${cl ? ' closed' : ''}" data-t="${it.t}"><h2><button class="tg" aria-expanded="${!cl}"><span class="ar">▼</span>${D.topics[it.t]} <span class="cnt">(${cnt})</span></button></h2><div class="cards">`;
+      last = it.t;
+    }
     const done = learned.has(it.n);
-    out += `<article class="card${done?' done':''}" id="h${it.n}" data-n="${it.n}">
+    out += `<article class="card${done?' done':''}${picked === it.n ? ' picked' : ''}" id="h${it.n}" data-n="${it.n}">
       <div class="num"><span>${it.n}</span></div>
       <div class="txt"><p>${isNum ? it.h : highlight(it.h, words)}</p>${it.s ? `<div class="src">(${it.s.replace(/</g,'&lt;')})</div>` : ''}</div>
       <div class="acts"><button class="lb" aria-pressed="${done}">${done ? '✓ Үйрөнүлдү' : 'Үйрөндүм'}</button><button class="cp">Көчүрүү</button></div>
     </article>`;
   });
+  if(last >= 0) out += '</div></section>';
   $('#list').innerHTML = out || '<p class="empty">Эч нерсе табылган жок. Башка сөз менен издеп көрүңүз.</p>';
   $('#count').textContent = (shown.length === D.items.length) ? `Бардыгы ${shown.length} хадис` : `Табылды: ${shown.length} хадис`;
-  progress(); side();
+  progress(); side(); foldLabel();
 }
+function foldLabel(){ $('#fold').textContent = closed.size >= D.topics.length ? 'Темаларды ачуу' : 'Темаларды жабуу'; }
+function saveClosed(){ store.set('hadis-closed-v1', [...closed]); foldLabel(); }
 
 $('#list').addEventListener('click', e => {
+  const tg = e.target.closest('.tg');
+  if(tg){
+    const g = tg.closest('.grp'), t = +g.dataset.t;
+    const isClosed = g.classList.toggle('closed'); tg.setAttribute('aria-expanded', !isClosed);
+    isClosed ? closed.add(t) : closed.delete(t); saveClosed(); return;
+  }
   const card = e.target.closest('.card'); if(!card) return;
   const n = +card.dataset.n;
   if(e.target.closest('.lb')){
@@ -343,10 +369,21 @@ $('#zout').addEventListener('click', () => { fs = Math.max(13, fs - 1); applyFs(
 $('#mem').addEventListener('click', () => { const on = document.body.classList.toggle('mem'); $('#mem').setAttribute('aria-pressed', on);
   document.querySelectorAll('.txt b.show').forEach(b => b.classList.remove('show')); });
 $('#rnd').addEventListener('click', () => {
-  const cards = [...document.querySelectorAll('.card')]; if(!cards.length) return;
-  const pool = cards.filter(c => !c.classList.contains('done')); const list = pool.length ? pool : cards;
-  const c = list[Math.floor(Math.random() * list.length)];
-  c.scrollIntoView({behavior: 'smooth', block: 'center'}); c.classList.add('flash'); setTimeout(() => c.classList.remove('flash'), 1800);
+  // pick among visible results, including topics that are folded
+  const pool0 = shownList.length ? shownList : D.items;
+  const fresh = pool0.filter(it => !learned.has(it.n) && it.n !== picked);
+  const from = fresh.length ? fresh : pool0.filter(it => it.n !== picked);
+  if(!from.length) return;
+  const it = from[Math.floor(Math.random() * from.length)];
+  picked = it.n;
+  if(closed.delete(it.t)) saveClosed();
+  render();
+  const c = document.getElementById('h' + it.n);
+  if(c) c.scrollIntoView({behavior: 'smooth', block: 'center'});
+});
+$('#fold').addEventListener('click', () => {
+  if(closed.size >= D.topics.length) closed.clear(); else D.topics.forEach((t, i) => closed.add(i));
+  saveClosed(); render();
 });
 $('#reset').addEventListener('click', () => { $('#confirm').hidden = false; });
 $('#no').addEventListener('click', () => { $('#confirm').hidden = true; });
