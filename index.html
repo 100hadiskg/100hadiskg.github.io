@@ -372,6 +372,17 @@ body.paper .txt b{color:inherit;font-weight:600;filter:none!important}
 body.paper .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0;font-size:1.05em}
 body.paper .src{color:light-dark(#888,#888)}
 body.paper .end .ar,body.paper .end .ky{color:light-dark(#999,#777)}
+body.paper .rd{background:light-dark(#fff,#121212);color:light-dark(#1a1a1a,#e8e8e8)}
+body.paper .rbar,body.paper .rnav{background:none;border-color:light-dark(#eee,#2a2a2a)}
+body.paper .rbar .rt{color:light-dark(#999,#777);font-weight:500}
+body.paper .rbar button,body.paper .rnav button{border-color:light-dark(#e5e5e5,#333);color:light-dark(#888,#999);background:none}
+body.paper #rfav,body.paper #rlb,body.paper #rcp,body.paper #rmm{display:none!important}
+body.paper .rnum .num{color:light-dark(#999,#777);width:auto;height:auto;font-size:15px}
+body.paper .rnum .num::before,body.paper .rnum .num::after{display:none}
+body.paper .rtxt b{color:inherit;filter:none!important}
+body.paper .rsrc{color:#888}
+body.paper .rd .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0}
+body.paper .rd:not([hidden]) ~ .paperExit, body.paper:has(.rd:not([hidden])) .paperExit{display:none}
 body.paper .paperExit{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:7;border:1px solid light-dark(#e5e5e5,#333);background:light-dark(rgba(255,255,255,.9),rgba(18,18,18,.9));
 color:light-dark(#888,#999);border-radius:18px;height:36px;padding:0 14px;font-size:13px;cursor:pointer}
 </style>
