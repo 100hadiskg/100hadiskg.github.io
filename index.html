@@ -36,7 +36,7 @@ border:1px solid var(--gold);background:var(--soft);color:var(--green);font-size
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="paper">
 
 <style>
 .top{max-width:860px;margin:0 auto;padding:28px 16px 8px;text-align:center}
@@ -97,7 +97,6 @@ select{height:44px;border:1px solid var(--line);border-radius:22px;padding:0 12p
     </div>
     <button class="btn" id="mem" aria-pressed="false" title="Пайгамбардын сөздөрүн жашырат">Жаттоо режими</button>
     <button class="btn test" id="testBtn">Өзүңдү текшер</button>
-    <button class="btn" id="paperBtn">Таза барак</button>
     <button class="btn" id="fold">Темаларды жабуу</button>
     <p class="count"><span id="count"></span> · Тексттин өлчөмүн эки манжа менен чоңойтуп-кичирейтсеңиз болот</p>
   </div>
@@ -348,38 +347,63 @@ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-
     </section>
   </div></div>
 </div>
-<button class="paperExit" id="paperExit" aria-label="Кадимки көрүнүшкө кайтуу">Кадимки көрүнүш</button>
 <style>
 .paperExit{display:none}
 body.paper{background:light-dark(#fff,#121212);background-image:none;color:light-dark(#1a1a1a,#e8e8e8)}
-body.paper .tools,body.paper .prog,body.paper .sub,body.paper .favTop,body.paper .side,body.paper .sideOpen,
-body.paper .acts,body.paper .fv,body.paper h2 .ar,body.paper h2 .cnt,body.paper .end small,body.paper .end .inst,body.paper .end .reset,body.paper #confirm{display:none!important}
+body.paper .prog,body.paper .sub,body.paper .seg,body.paper #paperBtn,body.paper .side,body.paper .sideOpen,body.paper .sideHide,
+body.paper .acts,body.paper .end small,body.paper .end .reset,body.paper #confirm{display:none!important}
+body.paper .tools{background:light-dark(rgba(255,255,255,.94),rgba(18,18,18,.94));border-color:light-dark(#eee,#2a2a2a)}
+body.paper .tools .tin,body.paper .top{max-width:720px!important}
+body.paper .search input,body.paper select,body.paper .btn{background:none;border-color:light-dark(#e3e3e3,#333);color:inherit}
+body.paper .btn.test{background:light-dark(#1a1a1a,#e8e8e8);color:light-dark(#fff,#121212);border-color:transparent}
+body.paper .btn[aria-pressed=true]{background:light-dark(#555,#bbb);color:light-dark(#fff,#121212);border-color:transparent}
+body.paper #topic{display:block!important}
+body.paper .count{color:light-dark(#999,#777)}
+body.paper .favTop{background:none;border-color:light-dark(#e3e3e3,#333)}
+body.paper .favTop[aria-pressed=true]{background:#c0392b;border-color:#c0392b}
+body.paper .fv{top:12px;right:-6px}
+body.paper .end .inst{color:light-dark(#888,#999)}
+body.paper h2 .ar{width:22px;height:22px;font-size:10px;border-color:light-dark(#ddd,#444);color:light-dark(#999,#777)}
+body.paper h2 .cnt{font-size:13px;color:light-dark(#aaa,#666)}
 body.paper .plate{border:0;outline:0;background:none;padding:28px 0 0!important}
 body.paper h1,body.paper .bism{color:inherit}
 body.paper .layout{display:block!important;padding:0 16px!important;max-width:720px!important}
 body.paper .cards{display:block!important}
 body.paper h2{display:block;font-size:15px;font-weight:600;letter-spacing:.02em;color:light-dark(#777,#999);margin:36px 0 6px;text-align:left}
 body.paper h2::before,body.paper h2::after{display:none}
-body.paper h2 .tg{padding:0;min-height:0;cursor:default;pointer-events:none}
-body.paper .grp.closed .cards{display:block!important}
+body.paper h2 .tg{padding:4px 0;min-height:0;gap:8px;color:inherit}
+body.paper h2 .tg:hover{background:none}
+body.paper .card{position:relative}
 body.paper .card,body.paper .card.done,body.paper .card.picked,body.paper .card.memo{display:flex;gap:12px;background:none;border:0;border-bottom:1px solid light-dark(#eee,#2a2a2a);
 border-radius:0;box-shadow:none;padding:16px 0;margin:0}
 body.paper .card::before{display:none}
 body.paper .num{width:auto;height:auto;color:light-dark(#999,#777);font-weight:600;font-size:14px;flex:none;min-width:24px;display:block;padding-top:4px}
 body.paper .num::before,body.paper .num::after{display:none}
-body.paper .txt{padding-right:0;flex:1}
-body.paper .txt b{color:inherit;font-weight:600;filter:none!important}
+body.paper .txt{padding-right:28px;flex:1}
+body.paper .txt b{color:inherit;font-weight:600}
 body.paper .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0;font-size:1.05em}
 body.paper .src{color:light-dark(#888,#888)}
 body.paper .end .ar,body.paper .end .ky{color:light-dark(#999,#777)}
+body.paper .ts{background:light-dark(#fff,#121212);color:light-dark(#1a1a1a,#e8e8e8)}
+body.paper .ts .rbar{background:none;border-color:light-dark(#eee,#2a2a2a)}
+body.paper .ts .rbar .rt{color:inherit}
+body.paper .ttabs,body.paper .entry,body.paper .fcard,body.paper .tbtns button,body.paper .favNote{background:none;border-color:light-dark(#e3e3e3,#333)}
+body.paper .ttabs button[aria-selected=true],body.paper .tbtns .pri{background:light-dark(#1a1a1a,#e8e8e8);color:light-dark(#fff,#121212);border-color:transparent}
+body.paper .entry textarea{background:none;border-color:light-dark(#e3e3e3,#333)}
+body.paper .fcard{border-inline-start:1px solid light-dark(#e3e3e3,#333)}
+body.paper .fcard .fh,body.paper .ftxt b{color:inherit}
+body.paper .favNote{border-color:#c0392b}
+body.paper .tnote,body.paper .legend{color:light-dark(#888,#999)}
+body.paper .ftxt input:not(.good):not(.near):not(.wrong){background:light-dark(#f5f5f5,#222);border-bottom-color:light-dark(#bbb,#555)}
 body.paper .rd{background:light-dark(#fff,#121212);color:light-dark(#1a1a1a,#e8e8e8)}
 body.paper .rbar,body.paper .rnav{background:none;border-color:light-dark(#eee,#2a2a2a)}
 body.paper .rbar .rt{color:light-dark(#999,#777);font-weight:500}
 body.paper .rbar button,body.paper .rnav button{border-color:light-dark(#e5e5e5,#333);color:light-dark(#888,#999);background:none}
-body.paper #rfav,body.paper #rlb,body.paper #rcp,body.paper #rmm{display:none!important}
+body.paper #rfav{color:#c0392b!important}
+body.paper .rnav .lb[aria-pressed=true]{background:light-dark(#555,#bbb);color:light-dark(#fff,#121212);border-color:transparent}
 body.paper .rnum .num{color:light-dark(#999,#777);width:auto;height:auto;font-size:15px}
 body.paper .rnum .num::before,body.paper .rnum .num::after{display:none}
-body.paper .rtxt b{color:inherit;filter:none!important}
+body.paper .rtxt b{color:inherit}
 body.paper .rsrc{color:#888}
 body.paper .rd .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0}
 body.paper .rd:not([hidden]) ~ .paperExit, body.paper:has(.rd:not([hidden])) .paperExit{display:none}
@@ -826,10 +850,7 @@ if(!standalone && !store.get('hadis-a2hs-v1', false) && (isIOS || isAnd || match
   setTimeout(openA2, 3000);
 }
 
-function setPaper(on){ document.body.classList.toggle('paper', on); store.set('hadis-paper-v1', on); }
-$('#paperBtn').addEventListener('click', () => { setPaper(true); window.scrollTo({top: 0}); });
-$('#paperExit').addEventListener('click', () => setPaper(false));
-setPaper(store.get('hadis-paper-v1', false));
+document.body.classList.add('paper');
 function setSide(hide){ document.body.classList.toggle('noside', hide); store.set('hadis-noside-v1', hide); }
 $('#sideHide').addEventListener('click', () => setSide(true));
 $('#sideShow').addEventListener('click', () => setSide(false));
