@@ -369,6 +369,7 @@ body.paper .plate{border:0;outline:0;background:none;padding:28px 0 0!important}
 body.paper h1,body.paper .bism{color:inherit}
 body.paper .layout{display:block!important;padding:0 16px!important;max-width:720px!important}
 body.paper .cards{display:block!important}
+body.paper .grp.closed .cards{display:none!important}
 body.paper h2{display:block;font-size:15px;font-weight:600;letter-spacing:.02em;color:light-dark(#777,#999);margin:36px 0 6px;text-align:left}
 body.paper h2::before,body.paper h2::after{display:none}
 body.paper h2 .tg{padding:4px 0;min-height:0;gap:8px;color:inherit}
@@ -407,6 +408,24 @@ body.paper .rnum .num::before,body.paper .rnum .num::after{display:none}
 body.paper .rtxt b{color:inherit}
 body.paper .rsrc{color:#888}
 body.paper .rd .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0}
+/* logo colours: green + silver */
+body.paper{--g:light-dark(#2f6b55,#7cc4a3);--sv:light-dark(#a7afb4,#7d868c);--svl:light-dark(#e6e9eb,#2c3134)}
+body.paper h1,body.paper .bism{color:var(--g)}
+body.paper .top::after{content:"";display:block;width:84px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--sv),transparent)}
+body.paper h2,body.paper h2 .tg{color:var(--g)}
+body.paper h2 .ar{border-color:var(--sv);color:var(--g)}
+body.paper h2 .cnt{color:var(--sv)}
+body.paper .num,body.paper .rnum .num{color:var(--g)}
+body.paper .saw{color:var(--g)}
+body.paper .src,body.paper .rsrc{color:var(--sv)}
+body.paper .card,body.paper .card.done,body.paper .card.picked,body.paper .card.memo{border-bottom-color:var(--svl)}
+body.paper .tools{border-color:var(--svl)}
+body.paper .search input,body.paper select,body.paper .btn,body.paper .favTop,body.paper .rbar button,body.paper .rnav button{border-color:var(--sv)}
+body.paper .btn.test,body.paper .ttabs button[aria-selected=true],body.paper .tbtns .pri{background:var(--g);color:light-dark(#fff,#0f1a16)}
+body.paper .btn[aria-pressed=true]{background:var(--sv);color:light-dark(#fff,#121212)}
+body.paper .rbar .rt,body.paper .count{color:var(--sv)}
+body.paper .end .ar{color:var(--sv)}
+body.paper .end .ky{color:var(--g)}
 body.paper .rd:not([hidden]) ~ .paperExit, body.paper:has(.rd:not([hidden])) .paperExit{display:none}
 body.paper .paperExit{display:block;position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:7;border:1px solid light-dark(#e5e5e5,#333);background:light-dark(rgba(255,255,255,.9),rgba(18,18,18,.9));
 color:light-dark(#888,#999);border-radius:18px;height:36px;padding:0 14px;font-size:13px;cursor:pointer}
