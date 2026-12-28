@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b55">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -408,8 +408,10 @@ body.paper .rnum .num::before,body.paper .rnum .num::after{display:none}
 body.paper .rtxt b{color:inherit}
 body.paper .rsrc{color:#888}
 body.paper .rd .saw{border:0;background:none;color:inherit;width:auto;height:auto;margin:0 .1em;padding:0}
-/* logo colours: green + silver */
-body.paper{--g:light-dark(#2f6b55,#7cc4a3);--sv:light-dark(#a7afb4,#7d868c);--svl:light-dark(#e6e9eb,#2c3134)}
+/* accents: white + a little purple */
+body.paper{--g:light-dark(#6b4fa0,#b9a3e8);--sv:light-dark(#b3a8cc,#7d7290);--svl:light-dark(#efebf6,#2e2a36)}
+body.paper .top{background:linear-gradient(180deg,light-dark(#f7f3fc,#1b1722),transparent);border-radius:0 0 24px 24px}
+body.paper .rd .rbar,body.paper .ts .rbar{background:light-dark(#faf8fd,#17141c)}
 body.paper h1,body.paper .bism{color:var(--g)}
 body.paper .top::after{content:"";display:block;width:84px;height:2px;margin:14px auto 0;background:linear-gradient(90deg,transparent,var(--sv),transparent)}
 body.paper h2,body.paper h2 .tg{color:var(--g)}
